@@ -1103,15 +1103,38 @@
           /* ─────────────────────────────────────────────
             3. 뷰 그리기(정렬) 함수
             ───────────────────────────────────────────── */
-          /** 고유번호(ID) 내림차순 정렬 뷰 */
+          
+          /** 고유번호(ID) + 그룹 우선순위 정렬 뷰 */
           function showById(list = null) {
             const cards = (list ?? originalCards).slice();
-            cards.sort((a, b) =>
-              $('.photo-card', b).dataset.unique -
-              $('.photo-card', a).dataset.unique
-            );
+
+            cards.sort((a, b) => {
+              const imgA = $('.photo-card', a);
+              const imgB = $('.photo-card', b);
+
+              // 그룹 우선순위: IVE → IZONE → 기타
+              const priority = group => {
+                const name = (group || '').trim().toUpperCase();
+
+                if (name === 'IVE') return 1;
+                if (name === 'IZONE') return 2;
+                return 3;
+              };
+
+              const groupDiff =
+                priority(imgA.dataset.group) -
+                priority(imgB.dataset.group);
+
+              if (groupDiff !== 0) return groupDiff;
+
+              // 동일 그룹은 고유번호 내림차순
+              return Number(imgB.dataset.unique) -
+                    Number(imgA.dataset.unique);
+            });
+
             render(cards);
           }
+
 
           /** 카테고리별 그룹 + 제목 + 버전 헤더 뷰 */
           function showByCategory() {
